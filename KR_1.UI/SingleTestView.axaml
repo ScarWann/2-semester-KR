@@ -41,7 +41,7 @@
             </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                 <TextBlock Text="Size" VerticalAlignment="Center" Classes="Muted"/>
-                <NumericUpDown Value="{Binding MatrixSize}" Minimum="2" Maximum="32" Width="120"/>
+                <NumericUpDown Value="{Binding MatrixSize, FallbackValue=4}" Minimum="2" Maximum="32" Width="120"/>
                 <Button Content="Random" Classes="Secondary" Click="OnGenerateRandom"/>
             </StackPanel>
             <StackPanel Spacing="6">
@@ -56,7 +56,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8"
                             IsVisible="{Binding RandomMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=ByDensity}">
                     <TextBlock Text="Density %" VerticalAlignment="Center" Classes="Muted"/>
-                    <NumericUpDown Value="{Binding Density}" Minimum="1" Maximum="100" Width="120"/>
+                    <NumericUpDown Value="{Binding Density, FallbackValue=50}" Minimum="1" Maximum="100" Width="120"/>
                 </StackPanel>
             </StackPanel>
             <!-- Matrix grid rendered in code-behind via ItemsControl -->
@@ -77,8 +77,9 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
               <TextBlock Text="Vertices" VerticalAlignment="Center" Classes="Muted"/>
-              <NumericUpDown Value="{Binding EdgePairVertexCount}" 
+              <NumericUpDown Value="{Binding EdgePairVertexCount, FallbackValue=4}" 
                              Minimum="2" 
+                             Maximum="32"
                              Width="120"
                              Height="36"
                              FontSize="14"/>

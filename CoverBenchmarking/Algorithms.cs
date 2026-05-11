@@ -4,8 +4,6 @@ namespace CoverBenchmarking;
 
 public static class Algorithms
 {
-    // --- 1. Approx-Vertex-Cover (2-approximation) ---
-    // Pick an arbitrary uncovered edge, add both endpoints, repeat
     public static (Graph DataStructure, CoverBenchmarks Benchmarks) ApproxVertexCover(Graph graph)
     {
         var sw = Stopwatch.StartNew();
@@ -38,8 +36,6 @@ public static class Algorithms
         return (new Graph(graph, cover), b);
     }
 
-    // --- 2. Greedy (highest residual degree) ---
-    // Repeatedly pick the vertex covering the most remaining uncovered edges
     public static (Graph DataStructure, CoverBenchmarks Benchmarks) GreedyVertexCover(Graph graph)
     {
         var sw = Stopwatch.StartNew();
@@ -96,7 +92,6 @@ public static class Algorithms
         return (new Graph(graph, cover), b);
     }
 
-    // --- 3. Backtracking with early exit only ---
     public static (Graph DataStructure, CoverBenchmarks Benchmarks) BacktrackingVertexCover(Graph graph)
     {
         var sw = Stopwatch.StartNew();
@@ -162,7 +157,6 @@ public static class Algorithms
         }
     }
 
-    // --- 4. Backtracking with early exit + lower bound pruning ---
     public static (Graph DataStructure, CoverBenchmarks Benchmarks) BacktrackingWithLowerBound(Graph graph)
     {
         var sw = Stopwatch.StartNew();

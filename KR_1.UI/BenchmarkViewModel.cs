@@ -35,7 +35,6 @@ public class BenchmarkViewModel : ReactiveObject
         _ => b => b.Comparisons,
     };
 
-    // ── Generator mode ───────────────────────────────────────────────────
     public GeneratorMode GeneratorMode
     {
         get;
@@ -44,14 +43,12 @@ public class BenchmarkViewModel : ReactiveObject
 
     = GeneratorMode.BySize;
 
-    // ── Shared range params ──────────────────────────────────────────────
     public int From { get; set => this.RaiseAndSetIfChanged(ref field, Math.Max(1, value)); } = 2;
 
     public int To { get; set => this.RaiseAndSetIfChanged(ref field, Math.Max(this.From + 1, value)); } = 15;
 
     public int Step { get; set => this.RaiseAndSetIfChanged(ref field, Math.Max(1, value)); } = 1;
 
-    // ── BySize-specific ──────────────────────────────────────────────────
     public GraphType GraphType
     {
         get;
@@ -62,7 +59,6 @@ public class BenchmarkViewModel : ReactiveObject
 
     public IEnumerable<GraphType> GraphTypes => Enum.GetValues<GraphType>();
 
-    // ── ByDensity-specific ───────────────────────────────────────────────
     public int FixedSize
     {
         get;
@@ -71,7 +67,6 @@ public class BenchmarkViewModel : ReactiveObject
 
     = 10;
 
-    // ── Test count ───────────────────────────────────────────────────────
     public int TestCount
     {
         get;
@@ -80,7 +75,6 @@ public class BenchmarkViewModel : ReactiveObject
 
     = 1;
 
-    // ── Selector ─────────────────────────────────────────────────────────
     public BenchmarkSelector Selector
     {
         get;
@@ -95,14 +89,12 @@ public class BenchmarkViewModel : ReactiveObject
 
     public IEnumerable<BenchmarkSelector> Selectors => Enum.GetValues<BenchmarkSelector>();
 
-    // ── Plot ─────────────────────────────────────────────────────────────
     public AlgorithmPlot<Graph, GraphType, CoverBenchmarks>? Plot
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    // ── Algorithms ───────────────────────────────────────────────────────
     private static readonly Algorithm<Graph, CoverBenchmarks>[] Algorithms =
 [
     new(CoverBenchmarking.Algorithms.ApproxVertexCover, name: "Approx"),
@@ -111,7 +103,6 @@ public class BenchmarkViewModel : ReactiveObject
     new(CoverBenchmarking.Algorithms.BacktrackingWithLowerBound, name: "Backtracking + LB"),
 ];
 
-    // ── Run ──────────────────────────────────────────────────────────────
     public void Run()
     {
         var generator = this.BuildGenerator();

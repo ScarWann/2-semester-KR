@@ -43,7 +43,6 @@ public partial class SingleTestView : ReactiveUserControl<SingleTestViewModel>
         });
     }
 
-    // ── Matrix grid ──────────────────────────────────────────────────────
     private void RebuildMatrixGrid()
     {
         if (this.rebuilding) return;
@@ -116,7 +115,6 @@ public partial class SingleTestView : ReactiveUserControl<SingleTestViewModel>
             this.ViewModel.ToggleCell(row, col);
     }
 
-    // ── Edge pairs ───────────────────────────────────────────────────────
     private void OnAddEdgePair(object? sender, RoutedEventArgs e)
     {
         try
@@ -135,7 +133,6 @@ public partial class SingleTestView : ReactiveUserControl<SingleTestViewModel>
             this.ViewModel?.RemoveEdgePair(entry);
     }
 
-    // ── File browse ──────────────────────────────────────────────────────
     private async void OnBrowseFile(object? sender, RoutedEventArgs e)
     {
         try
@@ -207,6 +204,5 @@ public partial class SingleTestView : ReactiveUserControl<SingleTestViewModel>
         }
     }
 
-    // ── Run ──────────────────────────────────────────────────────────────
     private void OnRun(object? sender, RoutedEventArgs e) => this.ViewModel?.Run();
 }

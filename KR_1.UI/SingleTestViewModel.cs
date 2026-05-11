@@ -30,7 +30,6 @@ public class EdgePairEntry : ReactiveObject
 
 public class SingleTestViewModel : ReactiveObject
 {
-    // ── Input mode ───────────────────────────────────────────────────────
     public InputMode InputMode
     {
         get;
@@ -39,7 +38,6 @@ public class SingleTestViewModel : ReactiveObject
 
     = InputMode.Matrix;
 
-    // ── Matrix input ─────────────────────────────────────────────────────
     public int MatrixSize
     {
         get;
@@ -52,7 +50,6 @@ public class SingleTestViewModel : ReactiveObject
 
     = 4;
 
-    // Flat list: [row * MatrixSize + col] = isEdge
     public ObservableCollection<bool> MatrixCells { get; } = new();
 
     public enum RandomGenerationMode { ByVertices, ByDensity }
@@ -121,22 +118,21 @@ public class SingleTestViewModel : ReactiveObject
     {
         if (!int.TryParse(this.EdgePairU, out int u) || !int.TryParse(this.EdgePairV, out int v))
             throw new InvalidOperationException("Edge pair values must be valid integers.");
+        u--; v--;
         if (u == v) return;
-        if (u >= this.EdgePairVertexCount || v >= this.EdgePairVertexCount)
-            throw new InvalidOperationException($"Vertex index must be less than {this.EdgePairVertexCount}.");
-        this.EdgePairs.Add(new EdgePairEntry { U = u, V = v });
+        if (u >= this.EdgePairVertexCount || v >= this.EdgePairVertexCount || u < 0 || v < 0)
+            throw new InvalidOperationException($"Vertex index must be in range [1, {this.EdgePairVertexCount}].");
+        this.EdgePairs.Add(new EdgePairEntry { U = u + 1, V = v + 1 });
     }
 
     public void RemoveEdgePair(EdgePairEntry entry) => this.EdgePairs.Remove(entry);
 
-    // ── File input ───────────────────────────────────────────────────────
     public string? LoadedFilePath
     {
         get;
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    // ── Algorithm choice ─────────────────────────────────────────────────
     public AlgorithmChoice Algorithm
     {
         get;
@@ -145,7 +141,6 @@ public class SingleTestViewModel : ReactiveObject
 
     = AlgorithmChoice.Approx;
 
-    // ── Results ──────────────────────────────────────────────────────────
     public Graph? ResultGraph
     {
         get;
@@ -175,12 +170,11 @@ public class SingleTestViewModel : ReactiveObject
     public string SolutionText =>
         $"Algorithm: {this.Algorithm}\n" +
         $"Cover size: {this.Benchmarks.CoverSize}\n" +
-        $"Cover vertices: {string.Join(", ", this.ResultGraph?.VertexCover ?? [])}\n" +
+        $"Cover vertices: {string.Join(", ", this.ResultGraph?.VertexCover?.Select(v => v + 1).OrderBy(v => v).ToArray() ?? [])}\n" +
         $"Comparisons: {this.Benchmarks.Comparisons}\n" +
         $"Elapsed: {this.Benchmarks.Elapsed.TotalMicroseconds:F1} µs\n\n" +
         $"Adjacency matrix:\n{this.ResultGraph}";
 
-    // ── Run ──────────────────────────────────────────────────────────────
     public void Run()
     {
         try
@@ -237,7 +231,7 @@ public class SingleTestViewModel : ReactiveObject
             throw new InvalidOperationException("Vertex count must be at least 2.");
         if (!this.EdgePairs.Any())
             throw new InvalidOperationException("No edge pairs defined.");
-        return new Graph(this.EdgePairVertexCount, this.EdgePairs.Select(e => (e.U, e.V)));
+        return new Graph(this.EdgePairVertexCount, this.EdgePairs.Select(e => (e.U - 1, e.V - 1)));
     }
 
     public SingleTestViewModel() => this.RebuildMatrix();

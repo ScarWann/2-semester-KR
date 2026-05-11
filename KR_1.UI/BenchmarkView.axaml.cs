@@ -21,7 +21,6 @@ public partial class BenchmarkView : ReactiveUserControl<BenchmarkViewModel>
         {
             if (this.ViewModel is null) return;
 
-            // Reflect plot changes onto the AvaPlot control
             this.ViewModel.WhenAnyValue(vm => vm.Plot).Subscribe(plot =>
             {
                 if (this.avaPlot is null || plot is null) return;
@@ -31,7 +30,6 @@ public partial class BenchmarkView : ReactiveUserControl<BenchmarkViewModel>
                 this.avaPlot.Refresh();
             });
 
-            // Update range header label when generator mode changes
             this.ViewModel.WhenAnyValue(vm => vm.GeneratorMode).Subscribe(mode =>
             {
                 var header = this.FindControl<TextBlock>("RangeHeader");

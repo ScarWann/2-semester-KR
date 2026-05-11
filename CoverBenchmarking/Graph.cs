@@ -4,7 +4,6 @@ public class Graph
 {
     private readonly bool[,] adjacency;
 
-    // Construct from adjacency matrix directly
     public Graph(bool[,] adjacency)
     {
         if (adjacency.GetLength(0) != adjacency.GetLength(1))
@@ -12,7 +11,6 @@ public class Graph
         this.adjacency = adjacency;
     }
 
-    // Construct from edge pairs (0-indexed)
     public Graph(int vertexCount, IEnumerable<(int U, int V)> edges)
     {
         this.adjacency = new bool[vertexCount, vertexCount];
@@ -23,7 +21,6 @@ public class Graph
         }
     }
 
-    // Construct from binary file
     public Graph(string path)
     {
         using var reader = new BinaryReader(File.OpenRead(path));

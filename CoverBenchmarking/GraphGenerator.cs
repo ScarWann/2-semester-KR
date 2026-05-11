@@ -26,7 +26,6 @@ public class GraphGenerator(int to, int from = 1, int step = 1, GraphType type =
         var adj = new bool[size, size];
         var rng = this.CreateRandom();
 
-        // Start with a random spanning tree to guarantee connectivity
         var vertices = Enumerable.Range(0, size).OrderBy(_ => rng.Next()).ToList();
         for (int i = 1; i < size; i++)
         {
@@ -35,7 +34,6 @@ public class GraphGenerator(int to, int from = 1, int step = 1, GraphType type =
             adj[u, v] = adj[v, u] = true;
         }
 
-        // Add extra edges based on density
         for (int i = 0; i < size; i++)
         {
             for (int j = i + 1; j < size; j++)

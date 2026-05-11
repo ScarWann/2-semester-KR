@@ -13,7 +13,8 @@ public partial class GraphCanvas : UserControl
     private const double RepulseK = 2000;
     private const double AttractK = 0.05;
     private const double Damping = 0.85;
-    private const int Iterations = 500;
+    private const int Iterations = 1000;
+    private const double MaxRadiusPercentage = 0.3;
 
     private static readonly SolidColorBrush EdgeBrush = new(Color.Parse("#433C36"));
     private static readonly SolidColorBrush NodeBrush = new(Color.Parse("#C47F3A"));
@@ -21,7 +22,6 @@ public partial class GraphCanvas : UserControl
     private static readonly SolidColorBrush NoCoverBrush = new(Color.Parse("#5C5248"));
     private static readonly SolidColorBrush LabelBrush = new(Color.Parse("#EDE0D4"));
 
-    // ── Styled properties ────────────────────────────────────────────────
     public static readonly StyledProperty<Graph?> GraphProperty =
         AvaloniaProperty.Register<GraphCanvas, Graph?>(nameof(Graph));
 
@@ -39,8 +39,6 @@ public partial class GraphCanvas : UserControl
         get => this.GetValue(CoverProperty);
         set => this.SetValue(CoverProperty, value);
     }
-
-    // ── Colours (from palette) ───────────────────────────────────────────
 
     private readonly Canvas canvas = null!;
 
@@ -63,7 +61,6 @@ public partial class GraphCanvas : UserControl
         this.Render();
     }
 
-    // ── Force-directed layout ────────────────────────────────────────────
     private void Render()
     {
         this.canvas.Children.Clear();
@@ -74,7 +71,6 @@ public partial class GraphCanvas : UserControl
         double h = Math.Max(this.Bounds.Height, 200);
         double cx = w / 2, cy = h / 2;
 
-        // Initial positions — evenly spaced on a circle
         var px = new double[n];
         var py = new double[n];
         double r = Math.Min(w, h) * 0.35;
@@ -93,7 +89,6 @@ public partial class GraphCanvas : UserControl
             var fx = new double[n];
             var fy = new double[n];
 
-            // Repulsion between all pairs
             for (int i = 0; i < n; i++)
             {
                 for (int j = i + 1; j < n; j++)
@@ -110,7 +105,6 @@ public partial class GraphCanvas : UserControl
                 }
             }
 
-            // Attraction along edges
             for (int i = 0; i < n; i++)
             {
                 for (int j = i + 1; j < n; j++)
@@ -127,7 +121,6 @@ public partial class GraphCanvas : UserControl
                 }
             }
 
-            // Integrate
             for (int i = 0; i < n; i++)
             {
                 vx[i] = (vx[i] + fx[i]) * Damping;
@@ -135,9 +128,22 @@ public partial class GraphCanvas : UserControl
                 px[i] = Math.Clamp(px[i] + vx[i], NodeRadius, w - NodeRadius);
                 py[i] = Math.Clamp(py[i] + vy[i], NodeRadius, h - NodeRadius);
             }
+
+            double maxRadius = Math.Min(w, h) * MaxRadiusPercentage;
+            for (int i = 0; i < n; i++)
+            {
+                double dx = px[i] - cx;
+                double dy = py[i] - cy;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+                if (dist > maxRadius)
+                {
+                    double pull = (dist - maxRadius) * 0.1;
+                    fx[i] -= pull * dx / dist;
+                    fy[i] -= pull * dy / dist;
+                }
+            }
         }
 
-        // After the main simulation loop, add a separation pass
         bool moved = true;
         int separationPasses = 0;
         while (moved && separationPasses++ < 100)
@@ -150,7 +156,7 @@ public partial class GraphCanvas : UserControl
                     double dx = px[j] - px[i];
                     double dy = py[j] - py[i];
                     double dist = Math.Sqrt((dx * dx) + (dy * dy));
-                    double minDist = (NodeRadius * 2) + 8; // 8px padding between node edges
+                    double minDist = (NodeRadius * 2) + 8;
 
                     if (dist < minDist && dist > 0.001)
                     {
@@ -160,7 +166,6 @@ public partial class GraphCanvas : UserControl
                         px[i] -= nx; py[i] -= ny;
                         px[j] += nx; py[j] += ny;
 
-                        // Clamp to canvas bounds
                         px[i] = Math.Clamp(px[i], NodeRadius, w - NodeRadius);
                         py[i] = Math.Clamp(py[i], NodeRadius, h - NodeRadius);
                         px[j] = Math.Clamp(px[j], NodeRadius, w - NodeRadius);
@@ -211,12 +216,11 @@ public partial class GraphCanvas : UserControl
 
             var label = new TextBlock
             {
-                Text = i.ToString(),
+                Text = (i + 1).ToString(),
                 Foreground = LabelBrush,
                 FontSize = 11,
                 FontWeight = FontWeight.SemiBold,
             };
-            // Measure and centre — approximate until layout pass
             Canvas.SetLeft(label, px[i] - 5);
             Canvas.SetTop(label, py[i] - 7);
             this.canvas.Children.Add(label);
