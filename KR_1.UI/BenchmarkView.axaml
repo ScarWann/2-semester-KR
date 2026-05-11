@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:KR_1.UI.ViewModels"
+             xmlns:ctrl="clr-namespace:KR_1.UI.Controls"
+             xmlns:scottplot="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
+             x:Class="KR_1.UI.Views.BenchmarkView"
+             x:DataType="vm:BenchmarkViewModel">
+
+  <Grid ColumnDefinitions="300,*">
+
+    <!-- ── Left: inputs ─────────────────────────────────────────────── -->
+    <ScrollViewer Grid.Column="0" Padding="16">
+      <StackPanel Spacing="14">
+
+        <!-- Generator mode -->
+        <Border Classes="Card">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="GENERATOR" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="By Size varies the number of vertices. By Density keeps size fixed and varies the edge density as a percentage." />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <RadioButton Content="By size"
+                           IsChecked="{Binding GeneratorMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=BySize}"
+                           GroupName="GenMode"/>
+              <RadioButton Content="By density"
+                           IsChecked="{Binding GeneratorMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=ByDensity}"
+                           GroupName="GenMode"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Range params -->
+        <Border Classes="Card">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" x:Name="RangeHeader" Text="SIZE RANGE" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Start, end, and step for the X axis. When using By Density these represent percentages (1–100)." />
+            </StackPanel>
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" >
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="From" Classes="Muted" VerticalAlignment="Center" Margin="0,0,10,4"/>
+              <NumericUpDown Grid.Row="0" Grid.Column="1" Value="{Binding From}" Minimum="1"/>
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="To"   Classes="Muted" VerticalAlignment="Center" Margin="0,0,10,4"/>
+              <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding To}"   Minimum="2"/>
+              <TextBlock Grid.Row="2" Grid.Column="0" Text="Step" Classes="Muted" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding Step}" Minimum="1"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- By-size specific: graph type -->
+        <Border Classes="Card"
+                IsVisible="{Binding GeneratorMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=BySize}">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="GRAPH TYPE" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Random: ~50% edge density. Dense: ~90%. Sparse: ~10%. Complete: every vertex connected to every other." />
+            </StackPanel>
+            <ComboBox ItemsSource="{Binding GraphTypes}"
+                      SelectedItem="{Binding GraphType}"
+                      HorizontalAlignment="Stretch"/>
+          </StackPanel>
+        </Border>
+
+        <!-- By-density specific: fixed size -->
+        <Border Classes="Card"
+                IsVisible="{Binding GeneratorMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=ByDensity}">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="FIXED SIZE" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Number of vertices kept constant while density varies along the X axis." />
+            </StackPanel>
+            <NumericUpDown Value="{Binding FixedSize}" Minimum="2"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Test count -->
+        <Border Classes="Card">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="TEST COUNT" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Number of independently generated graphs per data point. Results are averaged across all runs." />
+            </StackPanel>
+            <NumericUpDown Value="{Binding TestCount}" Minimum="1"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Selector -->
+        <Border Classes="Card">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="Y AXIS" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Which benchmark metric to display on the Y axis. Switching re-plots from cached results without re-running." />
+            </StackPanel>
+            <ComboBox ItemsSource="{Binding Selectors}"
+                      SelectedItem="{Binding Selector}"
+                      HorizontalAlignment="Stretch"/>
+          </StackPanel>
+        </Border>
+
+        <Button Content="Run benchmarks" HorizontalAlignment="Stretch" Click="OnRun"/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ── Right: plot ───────────────────────────────────────────────── -->
+    <Border Grid.Column="1" Margin="0,8,8,8" Classes="Card" Padding="0">
+      <Border Background="{StaticResource BgDeepBrush}">
+        <scottplot:AvaPlot x:Name="PlotControl"/>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

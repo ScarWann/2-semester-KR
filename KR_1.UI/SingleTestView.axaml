@@ -1,0 +1,206 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:KR_1.UI.ViewModels"
+             xmlns:ctrl="clr-namespace:KR_1.UI.Controls"
+             x:Class="KR_1.UI.Views.SingleTestView"
+             x:DataType="vm:SingleTestViewModel">
+
+  <Grid ColumnDefinitions="340,*">
+
+    <!-- ── Left panel: inputs ───────────────────────────────────────── -->
+    <ScrollViewer Grid.Column="0" Padding="16">
+      <StackPanel Spacing="10">
+
+        <!-- Input mode -->
+        <Border Classes="Card">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="INPUT MODE" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Choose how to define the graph: draw it as a matrix, specify edges manually, or load a saved binary file." />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <RadioButton Content="Adjacency matrix"
+                           IsChecked="{Binding InputMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=Matrix}"
+                           GroupName="InputMode"/>
+              <RadioButton Content="Edge pairs"
+                           IsChecked="{Binding InputMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=EdgePairs}"
+                           GroupName="InputMode"/>
+              <RadioButton Content="Load from file"
+                           IsChecked="{Binding InputMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=File}"
+                           GroupName="InputMode"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Matrix input -->
+        <Border Classes="Card" IsVisible="{Binding InputMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=Matrix}">
+          <StackPanel Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="MATRIX" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Click a cell to toggle an edge. The matrix is symmetric — clicking (i,j) also sets (j,i). The diagonal is disabled (no self-loops). Minimum value is 2, maximum — 32." />
+            </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="Size" VerticalAlignment="Center" Classes="Muted"/>
+                <NumericUpDown Value="{Binding MatrixSize}" Minimum="2" Maximum="32" Width="120"/>
+                <Button Content="Random" Classes="Secondary" Click="OnGenerateRandom"/>
+            </StackPanel>
+            <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <RadioButton Content="By vertices"
+                                IsChecked="{Binding RandomMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=ByVertices}"
+                                GroupName="RandomMode"/>
+                    <RadioButton Content="By density"
+                                IsChecked="{Binding RandomMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=ByDensity}"
+                                GroupName="RandomMode"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8"
+                            IsVisible="{Binding RandomMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=ByDensity}">
+                    <TextBlock Text="Density %" VerticalAlignment="Center" Classes="Muted"/>
+                    <NumericUpDown Value="{Binding Density}" Minimum="1" Maximum="100" Width="120"/>
+                </StackPanel>
+            </StackPanel>
+            <!-- Matrix grid rendered in code-behind via ItemsControl -->
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto"
+                          MaxHeight="300">
+              <ContentControl x:Name="MatrixHost"/>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+
+        <!-- Edge pairs input -->
+        <Border Classes="Card" IsVisible="{Binding InputMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=EdgePairs}">
+          <StackPanel Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="EDGE PAIRS" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Define edges by specifying pairs of vertex indices (0-based). Set the total vertex count first, then add edges." />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="Vertices" VerticalAlignment="Center" Classes="Muted"/>
+              <NumericUpDown Value="{Binding EdgePairVertexCount}" 
+                             Minimum="2" 
+                             Width="120"
+                             Height="36"
+                             FontSize="14"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBox Text="{Binding EdgePairU}" Width="60" Watermark="From"/>
+              <TextBox Text="{Binding EdgePairV}" Width="60" Watermark="To"/>
+              <Button Content="Add" Click="OnAddEdgePair"/>
+            </StackPanel>
+            <ScrollViewer MaxHeight="160">
+              <ItemsControl ItemsSource="{Binding EdgePairs}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EdgePairEntry">
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
+                      <TextBlock Text="{Binding U}" VerticalAlignment="Center" Width="24" Foreground="{StaticResource AccentBrush}"/>
+                      <TextBlock Text="{Binding V}" VerticalAlignment="Center" Width="24" Foreground="{StaticResource AccentBrush}"/>
+                      <Button Content="✕" Classes="Danger" Padding="6,2"
+                              Tag="{Binding}" Click="OnRemoveEdgePair"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+
+        <!-- File input -->
+        <Border Classes="Card" IsVisible="{Binding InputMode, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=File}">
+          <StackPanel Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="FILE" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Load a graph saved in binary format: 4-byte int n followed by n×n booleans row-major." />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding LoadedFilePath, TargetNullValue='No file loaded'}"
+                         Classes="Muted" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" MaxWidth="180"/>
+              <Button Content="Browse…" Classes="Secondary" Click="OnBrowseFile"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Algorithm -->
+        <Border Classes="Card">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Classes="SectionHeader" Text="ALGORITHM" VerticalAlignment="Center"/>
+              <ctrl:InfoSymbol Tip="Choose which vertex cover algorithm to run. Approx is fastest; backtracking with lower bound is most accurate but slow on large graphs." />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <RadioButton Content="Approx (2-approximation)"
+                             IsChecked="{Binding Algorithm, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=Approx}"
+                             GroupName="Algorithm"/>
+                <ctrl:InfoSymbol Tip="Picks arbitrary uncovered edges and adds both endpoints. Always within 2× of optimal. Runs in O(n²)." />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <RadioButton Content="Greedy (highest degree)"
+                             IsChecked="{Binding Algorithm, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=Greedy}"
+                             GroupName="Algorithm"/>
+                <ctrl:InfoSymbol Tip="Repeatedly picks the vertex covering the most remaining uncovered edges. Usually better than approx in practice but no guarantee." />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <RadioButton Content="Backtracking (early exit)"
+                             IsChecked="{Binding Algorithm, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=BacktrackingBasic}"
+                             GroupName="Algorithm"/>
+                <ctrl:InfoSymbol Tip="Exhaustive search with pruning when the current cover already exceeds the best found. Finds optimal but is exponential — use on small graphs only." />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <RadioButton Content="Backtracking (+ lower bound)"
+                             IsChecked="{Binding Algorithm, Converter={x:Static vm:EnumToBoolConverter.Instance}, ConverterParameter=BacktrackingLowerBound}"
+                             GroupName="Algorithm"/>
+                <ctrl:InfoSymbol Tip="Same as above but also prunes when ⌈uncoveredEdges / maxDegree⌉ proves the branch cannot improve. Significantly fewer nodes explored." />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Button Content="Run" HorizontalAlignment="Stretch" Click="OnRun"/>
+        <Button Content="Save solution..." Classes="Secondary"
+                HorizontalAlignment="Stretch" Click="OnSaveSolutionFile"
+                IsEnabled="{Binding HasResult}"/>
+        <Button Content="Save graph..." Classes="Secondary" 
+                HorizontalAlignment="Stretch" Click="OnSaveGraph"
+                IsEnabled="{Binding HasResult}"/>
+    </StackPanel>
+    </ScrollViewer>
+
+    <!-- ── Right panel: results ──────────────────────────────────────── -->
+    <Grid Grid.Column="1" RowDefinitions="*,Auto">
+
+      <!-- Graph visualization -->
+      <Border Grid.Row="0" Margin="0,8,8,8" Classes="Card" Padding="0">
+        <ctrl:GraphCanvas x:Name="GraphCanvasControl"
+                          Graph="{Binding ResultGraph}"
+                          Cover="{Binding ResultCover}"/>
+      </Border>
+
+      <!-- Benchmarks table -->
+      <Border Grid.Row="1" Margin="0,0,8,8" Classes="Card"
+              IsVisible="{Binding HasResult}">
+        <StackPanel Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="SectionHeader" Text="RESULTS" VerticalAlignment="Center"/>
+            <ctrl:InfoSymbol Tip="Comparisons: number of element comparisons made. Cover size: number of vertices in the solution. Elapsed: wall-clock time inside the algorithm." />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto">
+            <TextBlock Grid.Column="0" Grid.Row="0" Classes="Muted" Text="Comparisons"/>
+            <TextBlock Grid.Column="1" Grid.Row="0" Classes="Muted" Text="Cover size"/>
+            <TextBlock Grid.Column="2" Grid.Row="0" Classes="Muted" Text="Elapsed (µs)"/>
+            <TextBlock Grid.Column="0" Grid.Row="1"
+                       Text="{Binding Benchmarks.Comparisons}"
+                       Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Column="1" Grid.Row="1"
+                       Text="{Binding Benchmarks.CoverSize}"
+                       Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Column="2" Grid.Row="1"
+                       Text="{Binding Benchmarks.Elapsed.TotalMicroseconds, StringFormat='{}{0:F1}'}"
+                       Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>
